@@ -1,10 +1,11 @@
 export class HearthsSystem {
   constructor() {
     this.hearths = [
-      { id: 1, label: "Hearth I", temp: 120, embers: [] },
-      { id: 2, label: "Hearth II", temp: 85, embers: [] },
+      { id: 1, label: "Hearth I", temp: 120, embers: [], overheated: false },
+      { id: 2, label: "Hearth II", temp: 85, embers: [], overheated: false },
     ];
     this.ambientTemp = 25;
+    this.overheatTemp = 750;
     this.maxTemp = 900;
     this.valveMode = "both"; // "both" | "h1" | "h2"
   }
@@ -40,10 +41,11 @@ export class HearthsSystem {
     h1.temp -= transfer * 0.35;
     h2.temp += transfer;
 
-    // Natural cooling toward ambient
+    // Natural cooling toward ambient & overheat check
     for (const h of this.hearths) {
       h.temp -= (h.temp - this.ambientTemp) * 0.06 * dt;
       h.temp = Math.max(this.ambientTemp, Math.min(this.maxTemp, h.temp));
+      h.overheated = h.temp >= this.overheatTemp;
 
       // Spawn embers when hot
       if (h.temp > 220 && Math.random() < (h.temp / this.maxTemp) * 0.35) {
@@ -202,8 +204,8 @@ export class HearthsSystem {
     // Label & numeric temperature
     ctx.font = "11px Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#f5d28c";
-    ctx.fillText(hearth.label, x, topY - 42);
+    ctx.fillStyle = hearth.overheated ? "#ff5c40" : "#f5d28c";
+    ctx.fillText(hearth.overheated ? "⚠ OVERHEAT!" : hearth.label, x, topY - 42);
     ctx.fillStyle = tempColor;
     ctx.fillText(`${Math.round(hearth.temp)}°C`, x, topY + 16);
 

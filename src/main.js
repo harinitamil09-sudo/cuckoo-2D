@@ -238,9 +238,11 @@ function loop(now) {
   const airPct = Math.round(compressor.airflow);
 
   hearth1Bar.style.width = `${Math.max(0, Math.min(100, h1Pct))}%`;
-  hearth1TempEl.textContent = `${Math.round(h1Temp)}°C`;
+  hearth1TempEl.textContent = `${Math.round(h1Temp)}°C${hearths.hearths[0].overheated ? " 🔥" : ""}`;
+  hearth1TempEl.style.color = hearths.hearths[0].overheated ? "#ff5c40" : "#f5d28c";
   hearth2Bar.style.width = `${Math.max(0, Math.min(100, h2Pct))}%`;
-  hearth2TempEl.textContent = `${Math.round(h2Temp)}°C`;
+  hearth2TempEl.textContent = `${Math.round(h2Temp)}°C${hearths.hearths[1].overheated ? " 🔥" : ""}`;
+  hearth2TempEl.style.color = hearths.hearths[1].overheated ? "#ff5c40" : "#f5d28c";
   airflowBar.style.width = `${Math.max(0, Math.min(100, airPct))}%`;
   airflowValueEl.textContent = `${airPct} CFM`;
   frictionStatusEl.textContent = `${effectiveFriction > 0.7 ? "High" : "Eased"} (${Math.round(effectiveFriction * 100)}%)`;
