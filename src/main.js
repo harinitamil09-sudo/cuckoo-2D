@@ -53,7 +53,12 @@ const input = { left: false, right: false, jump: false };
 let hitFlashTimer = 0;
 let overheatTimer = 0;
 let gameEnded = false;
+const floatingTexts = [];
 let lastTime = performance.now();
+
+function spawnFloatingText(text, x, y, color = "#f5d28c") {
+  floatingTexts.push({ text, x, y, vy: -36, alpha: 1, color });
+}
 
 function resize() {
   const dpr = window.devicePixelRatio || 1;
@@ -172,6 +177,8 @@ window.addEventListener("keyup", (e) => {
 function toggleRoomState() {
   roomState = roomState === "high-friction" ? "zero-friction" : "high-friction";
   roomStateToggle.textContent = roomState === "high-friction" ? "High-Friction" : "Zero-Friction";
+  audio.playValveClick();
+  spawnFloatingText(`Room: ${roomStateToggle.textContent}`, width * 0.2, height * 0.55, "#7cc6fe");
 }
 
 roomStateToggle.addEventListener("click", () => {
@@ -189,6 +196,8 @@ valveToggle.addEventListener("click", () => {
   unlockAudio();
   hearths.cycleValve();
   valveToggle.textContent = hearths.getValveLabel();
+  audio.playValveClick();
+  spawnFloatingText(`Valve: ${hearths.getValveLabel()}`, width * 0.65, height * 0.64, "#f5d28c");
 });
 
 function showEndScreen(won, title, message) {
@@ -247,6 +256,11 @@ function loop(now) {
     if (currentLevel === 2) {
       const obstacleBoxes = cuckooWeights.getBounds(width, height);
       if (resolveObstacleCollisions(player, obstacleBoxes, width, height)) {
+        if (hitFlashTimer <= 0) {
+          audio.playBump();
+          const pPos = player.getWorldPos(width, height);
+          spawnFloatingText("Bump!", pPos.x, pPos.y - 90, "#ff6b52");
+        }
         hitFlashTimer = 0.25;
       }
     }
@@ -254,8 +268,17 @@ function loop(now) {
       hitFlashTimer = Math.max(0, hitFlashTimer - dt);
     }
 
+    // Update floating feedback texts
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y += ft.vy * dt;
+      ft.alpha -= dt * 0.85;
+      if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+    }
+
     // Win condition: 3 Cuckoo Calls
     if (bellows.cuckooCount >= 3) {
+      audio.playVictory();
       showEndScreen(true, "🎉 Workshop Mastered!", "You triggered 3 Cuckoo Calls without overheating the hearths!");
     }
 
@@ -318,6 +341,17 @@ function loop(now) {
     ctx.stroke();
     ctx.restore();
   }
+
+  // Draw floating feedback texts
+  ctx.save();
+  ctx.font = "bold 14px Georgia, serif";
+  ctx.textAlign = "center";
+  for (const ft of floatingTexts) {
+    ctx.globalAlpha = Math.max(0, ft.alpha);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+  ctx.restore();
 
   if (nearBellows) {
     ctx.save();
