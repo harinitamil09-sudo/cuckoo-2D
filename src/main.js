@@ -26,6 +26,7 @@ const frictionStatusEl = document.getElementById("friction-status");
 const zeroFrictionRpmEl = document.getElementById("zero-friction-rpm");
 const roomStateToggle = document.getElementById("room-state-toggle");
 const levelToggle = document.getElementById("level-toggle");
+const instantRestartBtn = document.getElementById("instant-restart-btn");
 const soundToggle = document.getElementById("sound-toggle");
 const endScreen = document.getElementById("end-screen");
 const endTitle = document.getElementById("end-title");
@@ -155,6 +156,10 @@ window.addEventListener("keydown", (e) => {
   } else if (e.code === "KeyR") {
     unlockAudio();
     toggleRoomState();
+  } else if (e.code === "Backspace") {
+    e.preventDefault();
+    unlockAudio();
+    resetGame();
   }
 });
 
@@ -208,7 +213,7 @@ function showEndScreen(won, title, message) {
   endScreen.classList.remove("hidden");
 }
 
-restartBtn.addEventListener("click", () => {
+function resetGame() {
   bellows.pressure = 0;
   bellows.cuckooCount = 0;
   bellows.compression = 0;
@@ -218,9 +223,21 @@ restartBtn.addEventListener("click", () => {
   hearths.hearths[1].overheated = false;
   player.xRatio = 0.28;
   player.vx = 0;
+  player.yOffset = 0;
+  player.vy = 0;
+  player.isGrounded = true;
   overheatTimer = 0;
+  hitFlashTimer = 0;
+  floatingTexts.length = 0;
   gameEnded = false;
   endScreen.classList.add("hidden");
+}
+
+restartBtn.addEventListener("click", resetGame);
+instantRestartBtn.addEventListener("click", () => {
+  unlockAudio();
+  resetGame();
+  spawnFloatingText("Restarted!", width * 0.5, height * 0.45, "#f5d28c");
 });
 
 soundToggle.addEventListener("click", () => {
