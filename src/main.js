@@ -7,6 +7,7 @@ import { CompressionMechanism } from "./compression.js";
 import { FrictionMechanism } from "./friction.js";
 import { ZeroFrictionMechanism } from "./zeroFriction.js";
 import { CuckooWeights } from "./weights.js";
+import { resolveObstacleCollisions } from "./collision.js";
 
 const canvas = document.getElementById("attic-canvas");
 const ctx = canvas.getContext("2d");
@@ -43,6 +44,7 @@ let interactHeld = false;
 let manualDownHeld = false;
 let roomState = "high-friction"; // "high-friction" | "zero-friction"
 const input = { left: false, right: false, jump: false };
+let hitFlashTimer = 0;
 let lastTime = performance.now();
 
 function resize() {
@@ -204,7 +206,13 @@ function loop(now) {
   hearths.update(dt, compressor.airflow, bellowsActive);
   const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
   zeroFrictionMech.update(dt, compressor.airflow);
-  cuckooWeights.update(dt, player, width, height);
+  const obstacleBoxes = cuckooWeights.getBounds(width, height);
+  if (resolveObstacleCollisions(player, obstacleBoxes, width, height)) {
+    hitFlashTimer = 0.25;
+  }
+  if (hitFlashTimer > 0) {
+    hitFlashTimer = Math.max(0, hitFlashTimer - dt);
+  }
 
   attic.draw(ctx, width, height);
   if (roomState === "high-friction") {
@@ -217,6 +225,17 @@ function loop(now) {
   compressor.draw(ctx, width, height);
   cuckooWeights.draw(ctx, width, height);
   player.draw(ctx, width, height);
+
+  if (hitFlashTimer > 0) {
+    const pPos = player.getWorldPos(width, height);
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 92, 64, ${hitFlashTimer * 3})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(pPos.x, pPos.y - 40, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   if (nearBellows) {
     ctx.save();

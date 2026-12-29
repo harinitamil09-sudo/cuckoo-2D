@@ -7,25 +7,19 @@ export class CuckooWeights {
     ];
   }
 
-  update(dt, player, width, height) {
-    const playerPos = player.getWorldPos(width, height);
+  getBounds(width, height) {
     const groundY = height * 0.88;
     const now = performance.now() * 0.001;
-
-    for (const w of this.weights) {
+    return this.weights.map((w) => {
       const wx = w.xRatio * width;
-      const t = (Math.sin(now * w.speed + w.phase) + 1) * 0.5; // 0..1
+      const t = (Math.sin(now * w.speed + w.phase) + 1) * 0.5;
       const wy = groundY - 22 - t * (height * w.range);
+      return { x: wx - 11, y: wy - 18, w: 22, h: 36 };
+    });
+  }
 
-      // Simple AABB/circle obstacle collision with player
-      const dx = playerPos.x - wx;
-      const dy = playerPos.y - 36 - wy;
-      if (Math.abs(dx) < 22 && Math.abs(dy) < 34) {
-        const pushDir = dx >= 0 ? 1 : -1;
-        player.vx = pushDir * 240;
-        player.xRatio = Math.max(0.05, Math.min(0.95, player.xRatio + (pushDir * 8) / width));
-      }
-    }
+  update(dt, player, width, height) {
+    // Handled via collision.js resolveObstacleCollisions
   }
 
   draw(ctx, width, height) {
