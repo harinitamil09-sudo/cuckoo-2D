@@ -13,7 +13,7 @@
     <div id="hud">
       <div class="hud-panel">
         <div class="hud-title">Clockmaker's Attic</div>
-        <div class="hud-subtitle">Phase 10 · High-Friction Mechanism</div>
+        <div class="hud-subtitle">Phase 12 · Room State Switcher</div>
         <div class="hud-stats">
           <div class="stat-row">
             <span>Pressure</span>
@@ -55,13 +55,21 @@
             <span>Friction</span>
             <span id="friction-status" class="stat-badge">High (88%)</span>
           </div>
+          <div class="stat-row">
+            <span>Zero-Friction</span>
+            <span id="zero-friction-rpm" class="stat-badge">6 RPM (0%)</span>
+          </div>
+          <div class="stat-row">
+            <span>Room State</span>
+            <button id="room-state-toggle" class="btn" style="padding: 3px 10px; font-size: 0.78rem;">High-Friction</button>
+          </div>
         </div>
       </div>
 
       <div class="hud-controls">
         <button id="sound-toggle" class="btn" title="Toggle Sound">🔊 Sound: On</button>
         <div class="hint">
-          <strong>Controls:</strong> <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> move · <kbd>W</kbd>/<kbd>↑</kbd> jump · <kbd>S</kbd>/<kbd>↓</kbd> manual pump · <kbd>E</kbd>/<kbd>Space</kbd> auto-pump · <kbd>V</kbd> or click valve · Drag lever or scroll wheel.
+          <strong>Controls:</strong> <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> move · <kbd>W</kbd>/<kbd>↑</kbd> jump · <kbd>S</kbd>/<kbd>↓</kbd> manual pump · <kbd>E</kbd>/<kbd>Space</kbd> auto-pump · <kbd>V</kbd> valve · <kbd>R</kbd> switch room state · Drag lever or scroll wheel.
         </div>
       </div>
     </div>

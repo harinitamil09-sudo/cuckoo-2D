@@ -5,6 +5,7 @@ import { Player } from "./player.js";
 import { HearthsSystem } from "./hearth.js";
 import { CompressionMechanism } from "./compression.js";
 import { FrictionMechanism } from "./friction.js";
+import { ZeroFrictionMechanism } from "./zeroFriction.js";
 
 const canvas = document.getElementById("attic-canvas");
 const ctx = canvas.getContext("2d");
@@ -20,6 +21,8 @@ const airflowBar = document.getElementById("airflow-bar");
 const airflowValueEl = document.getElementById("airflow-value");
 const valveToggle = document.getElementById("valve-toggle");
 const frictionStatusEl = document.getElementById("friction-status");
+const zeroFrictionRpmEl = document.getElementById("zero-friction-rpm");
+const roomStateToggle = document.getElementById("room-state-toggle");
 const soundToggle = document.getElementById("sound-toggle");
 
 const audio = new AtticAudio();
@@ -29,12 +32,14 @@ const player = new Player();
 const hearths = new HearthsSystem();
 const compressor = new CompressionMechanism();
 const frictionMech = new FrictionMechanism();
+const zeroFrictionMech = new ZeroFrictionMechanism();
 
 let width = 0;
 let height = 0;
 let spaceHeld = false;
 let interactHeld = false;
 let manualDownHeld = false;
+let roomState = "high-friction"; // "high-friction" | "zero-friction"
 const input = { left: false, right: false, jump: false };
 let lastTime = performance.now();
 
@@ -130,6 +135,9 @@ window.addEventListener("keydown", (e) => {
     unlockAudio();
     hearths.cycleValve();
     valveToggle.textContent = hearths.getValveLabel();
+  } else if (e.code === "KeyR") {
+    unlockAudio();
+    toggleRoomState();
   }
 });
 
@@ -147,6 +155,16 @@ window.addEventListener("keyup", (e) => {
   } else if (e.code === "KeyE") {
     interactHeld = false;
   }
+});
+
+function toggleRoomState() {
+  roomState = roomState === "high-friction" ? "zero-friction" : "high-friction";
+  roomStateToggle.textContent = roomState === "high-friction" ? "High-Friction" : "Zero-Friction";
+}
+
+roomStateToggle.addEventListener("click", () => {
+  unlockAudio();
+  toggleRoomState();
 });
 
 valveToggle.addEventListener("click", () => {
@@ -183,9 +201,14 @@ function loop(now) {
   compressor.update(dt, bellows.pressure, compDelta);
   hearths.update(dt, compressor.airflow, bellowsActive);
   const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
+  zeroFrictionMech.update(dt, compressor.airflow);
 
   attic.draw(ctx, width, height);
-  frictionMech.draw(ctx, width, height);
+  if (roomState === "high-friction") {
+    frictionMech.draw(ctx, width, height);
+  } else {
+    zeroFrictionMech.draw(ctx, width, height);
+  }
   hearths.draw(ctx, width, height);
   bellows.draw(ctx, width, height);
   compressor.draw(ctx, width, height);
@@ -221,6 +244,7 @@ function loop(now) {
   airflowBar.style.width = `${Math.max(0, Math.min(100, airPct))}%`;
   airflowValueEl.textContent = `${airPct} CFM`;
   frictionStatusEl.textContent = `${effectiveFriction > 0.7 ? "High" : "Eased"} (${Math.round(effectiveFriction * 100)}%)`;
+  zeroFrictionRpmEl.textContent = `${zeroFrictionMech.getRpm()} RPM (0%)`;
 
   requestAnimationFrame(loop);
 }
