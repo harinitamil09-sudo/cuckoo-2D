@@ -4,6 +4,7 @@ import { BellowsMachine } from "./bellows.js";
 import { Player } from "./player.js";
 import { HearthsSystem } from "./hearth.js";
 import { CompressionMechanism } from "./compression.js";
+import { FrictionMechanism } from "./friction.js";
 
 const canvas = document.getElementById("attic-canvas");
 const ctx = canvas.getContext("2d");
@@ -18,6 +19,7 @@ const hearth2TempEl = document.getElementById("hearth2-temp");
 const airflowBar = document.getElementById("airflow-bar");
 const airflowValueEl = document.getElementById("airflow-value");
 const valveToggle = document.getElementById("valve-toggle");
+const frictionStatusEl = document.getElementById("friction-status");
 const soundToggle = document.getElementById("sound-toggle");
 
 const audio = new AtticAudio();
@@ -26,6 +28,7 @@ const bellows = new BellowsMachine();
 const player = new Player();
 const hearths = new HearthsSystem();
 const compressor = new CompressionMechanism();
+const frictionMech = new FrictionMechanism();
 
 let width = 0;
 let height = 0;
@@ -179,8 +182,10 @@ function loop(now) {
   const compDelta = bellows.compression - bellows.prevCompression;
   compressor.update(dt, bellows.pressure, compDelta);
   hearths.update(dt, compressor.airflow, bellowsActive);
+  const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
 
   attic.draw(ctx, width, height);
+  frictionMech.draw(ctx, width, height);
   hearths.draw(ctx, width, height);
   bellows.draw(ctx, width, height);
   compressor.draw(ctx, width, height);
@@ -215,6 +220,7 @@ function loop(now) {
   hearth2TempEl.textContent = `${Math.round(h2Temp)}°C`;
   airflowBar.style.width = `${Math.max(0, Math.min(100, airPct))}%`;
   airflowValueEl.textContent = `${airPct} CFM`;
+  frictionStatusEl.textContent = `${effectiveFriction > 0.7 ? "High" : "Eased"} (${Math.round(effectiveFriction * 100)}%)`;
 
   requestAnimationFrame(loop);
 }
