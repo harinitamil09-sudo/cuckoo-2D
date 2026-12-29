@@ -27,6 +27,10 @@ const zeroFrictionRpmEl = document.getElementById("zero-friction-rpm");
 const roomStateToggle = document.getElementById("room-state-toggle");
 const levelToggle = document.getElementById("level-toggle");
 const soundToggle = document.getElementById("sound-toggle");
+const endScreen = document.getElementById("end-screen");
+const endTitle = document.getElementById("end-title");
+const endMessage = document.getElementById("end-message");
+const restartBtn = document.getElementById("restart-btn");
 
 const audio = new AtticAudio();
 const attic = new AtticEnvironment();
@@ -47,6 +51,8 @@ let roomState = "high-friction"; // "high-friction" | "zero-friction"
 let currentLevel = 1; // 1 = Tutorial (no moving obstacles), 2 = Cuckoo Weights
 const input = { left: false, right: false, jump: false };
 let hitFlashTimer = 0;
+let overheatTimer = 0;
+let gameEnded = false;
 let lastTime = performance.now();
 
 function resize() {
@@ -185,6 +191,29 @@ valveToggle.addEventListener("click", () => {
   valveToggle.textContent = hearths.getValveLabel();
 });
 
+function showEndScreen(won, title, message) {
+  gameEnded = true;
+  endTitle.textContent = title;
+  endTitle.style.color = won ? "#f5d28c" : "#ff6b52";
+  endMessage.textContent = message;
+  endScreen.classList.remove("hidden");
+}
+
+restartBtn.addEventListener("click", () => {
+  bellows.pressure = 0;
+  bellows.cuckooCount = 0;
+  bellows.compression = 0;
+  hearths.hearths[0].temp = 120;
+  hearths.hearths[1].temp = 85;
+  hearths.hearths[0].overheated = false;
+  hearths.hearths[1].overheated = false;
+  player.xRatio = 0.28;
+  player.vx = 0;
+  overheatTimer = 0;
+  gameEnded = false;
+  endScreen.classList.add("hidden");
+});
+
 soundToggle.addEventListener("click", () => {
   unlockAudio();
   const next = !audio.enabled;
@@ -196,32 +225,51 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
-  attic.update(dt, audio);
-  player.update(dt, input, width, height);
+  if (!gameEnded) {
+    attic.update(dt, audio);
+    player.update(dt, input, width, height);
 
-  const playerPos = player.getWorldPos(width, height);
-  const { baseX } = bellows.getGeometry(width, height);
-  const nearBellows = Math.abs(playerPos.x - baseX) < 130;
+    const playerPos = player.getWorldPos(width, height);
+    const { baseX } = bellows.getGeometry(width, height);
+    const nearBellows = Math.abs(playerPos.x - baseX) < 130;
 
-  if (manualDownHeld && !bellows.isDragging) {
-    bellows.compression = Math.min(1, bellows.compression + dt * 4.5);
-  }
-
-  const bellowsActive = spaceHeld || (nearBellows && interactHeld) || bellows.isDragging || manualDownHeld;
-  bellows.update(dt, spaceHeld || (nearBellows && interactHeld), audio, attic);
-  const compDelta = bellows.compression - bellows.prevCompression;
-  compressor.update(dt, bellows.pressure, compDelta);
-  hearths.update(dt, compressor.airflow, bellowsActive);
-  const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
-  zeroFrictionMech.update(dt, compressor.airflow);
-  if (currentLevel === 2) {
-    const obstacleBoxes = cuckooWeights.getBounds(width, height);
-    if (resolveObstacleCollisions(player, obstacleBoxes, width, height)) {
-      hitFlashTimer = 0.25;
+    if (manualDownHeld && !bellows.isDragging) {
+      bellows.compression = Math.min(1, bellows.compression + dt * 4.5);
     }
-  }
-  if (hitFlashTimer > 0) {
-    hitFlashTimer = Math.max(0, hitFlashTimer - dt);
+
+    const bellowsActive = spaceHeld || (nearBellows && interactHeld) || bellows.isDragging || manualDownHeld;
+    bellows.update(dt, spaceHeld || (nearBellows && interactHeld), audio, attic);
+    const compDelta = bellows.compression - bellows.prevCompression;
+    compressor.update(dt, bellows.pressure, compDelta);
+    hearths.update(dt, compressor.airflow, bellowsActive);
+    const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
+    zeroFrictionMech.update(dt, compressor.airflow);
+    if (currentLevel === 2) {
+      const obstacleBoxes = cuckooWeights.getBounds(width, height);
+      if (resolveObstacleCollisions(player, obstacleBoxes, width, height)) {
+        hitFlashTimer = 0.25;
+      }
+    }
+    if (hitFlashTimer > 0) {
+      hitFlashTimer = Math.max(0, hitFlashTimer - dt);
+    }
+
+    // Win condition: 3 Cuckoo Calls
+    if (bellows.cuckooCount >= 3) {
+      showEndScreen(true, "🎉 Workshop Mastered!", "You triggered 3 Cuckoo Calls without overheating the hearths!");
+    }
+
+    // Lose condition: Either hearth overheated for 3 seconds
+    if (hearths.hearths[0].overheated || hearths.hearths[1].overheated) {
+      overheatTimer += dt;
+      if (overheatTimer >= 3.0) {
+        showEndScreen(false, "🔥 Forge Overheated!", "A hearth overheated for too long. Switch the valve [V] or ease off the bellows!");
+      }
+    } else {
+      overheatTimer = Math.max(0, overheatTimer - dt * 0.5);
+    }
+
+    frictionStatusEl.textContent = `${effectiveFriction > 0.7 ? "High" : "Eased"} (${Math.round(effectiveFriction * 100)}%)`;
   }
 
   attic.draw(ctx, width, height);
@@ -302,7 +350,6 @@ function loop(now) {
   hearth2TempEl.style.color = hearths.hearths[1].overheated ? "#ff5c40" : "#f5d28c";
   airflowBar.style.width = `${Math.max(0, Math.min(100, airPct))}%`;
   airflowValueEl.textContent = `${airPct} CFM`;
-  frictionStatusEl.textContent = `${effectiveFriction > 0.7 ? "High" : "Eased"} (${Math.round(effectiveFriction * 100)}%)`;
   zeroFrictionRpmEl.textContent = `${zeroFrictionMech.getRpm()} RPM (0%)`;
 
   requestAnimationFrame(loop);
