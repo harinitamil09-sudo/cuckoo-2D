@@ -25,6 +25,7 @@ const valveToggle = document.getElementById("valve-toggle");
 const frictionStatusEl = document.getElementById("friction-status");
 const zeroFrictionRpmEl = document.getElementById("zero-friction-rpm");
 const roomStateToggle = document.getElementById("room-state-toggle");
+const levelToggle = document.getElementById("level-toggle");
 const soundToggle = document.getElementById("sound-toggle");
 
 const audio = new AtticAudio();
@@ -43,6 +44,7 @@ let spaceHeld = false;
 let interactHeld = false;
 let manualDownHeld = false;
 let roomState = "high-friction"; // "high-friction" | "zero-friction"
+let currentLevel = 1; // 1 = Tutorial (no moving obstacles), 2 = Cuckoo Weights
 const input = { left: false, right: false, jump: false };
 let hitFlashTimer = 0;
 let lastTime = performance.now();
@@ -171,6 +173,12 @@ roomStateToggle.addEventListener("click", () => {
   toggleRoomState();
 });
 
+levelToggle.addEventListener("click", () => {
+  unlockAudio();
+  currentLevel = currentLevel === 1 ? 2 : 1;
+  levelToggle.textContent = currentLevel === 1 ? "1 · Tutorial" : "2 · Weights";
+});
+
 valveToggle.addEventListener("click", () => {
   unlockAudio();
   hearths.cycleValve();
@@ -206,9 +214,11 @@ function loop(now) {
   hearths.update(dt, compressor.airflow, bellowsActive);
   const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
   zeroFrictionMech.update(dt, compressor.airflow);
-  const obstacleBoxes = cuckooWeights.getBounds(width, height);
-  if (resolveObstacleCollisions(player, obstacleBoxes, width, height)) {
-    hitFlashTimer = 0.25;
+  if (currentLevel === 2) {
+    const obstacleBoxes = cuckooWeights.getBounds(width, height);
+    if (resolveObstacleCollisions(player, obstacleBoxes, width, height)) {
+      hitFlashTimer = 0.25;
+    }
   }
   if (hitFlashTimer > 0) {
     hitFlashTimer = Math.max(0, hitFlashTimer - dt);
@@ -223,7 +233,21 @@ function loop(now) {
   hearths.draw(ctx, width, height);
   bellows.draw(ctx, width, height);
   compressor.draw(ctx, width, height);
-  cuckooWeights.draw(ctx, width, height);
+  if (currentLevel === 2) {
+    cuckooWeights.draw(ctx, width, height);
+  } else {
+    // Tutorial banner for Level 1
+    ctx.save();
+    ctx.font = "14px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(26, 18, 12, 0.82)";
+    ctx.fillRect(width * 0.5 - 245, 22, 490, 32);
+    ctx.strokeStyle = "#c49552";
+    ctx.strokeRect(width * 0.5 - 245, 22, 490, 32);
+    ctx.fillStyle = "#f5d28c";
+    ctx.fillText("Level 1 (Tutorial): Walk [A/D] & pump [E] or [Space] to heat hearths!", width * 0.5, 43);
+    ctx.restore();
+  }
   player.draw(ctx, width, height);
 
   if (hitFlashTimer > 0) {
