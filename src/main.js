@@ -6,6 +6,7 @@ import { HearthsSystem } from "./hearth.js";
 import { CompressionMechanism } from "./compression.js";
 import { FrictionMechanism } from "./friction.js";
 import { ZeroFrictionMechanism } from "./zeroFriction.js";
+import { CuckooWeights } from "./weights.js";
 
 const canvas = document.getElementById("attic-canvas");
 const ctx = canvas.getContext("2d");
@@ -33,6 +34,7 @@ const hearths = new HearthsSystem();
 const compressor = new CompressionMechanism();
 const frictionMech = new FrictionMechanism();
 const zeroFrictionMech = new ZeroFrictionMechanism();
+const cuckooWeights = new CuckooWeights();
 
 let width = 0;
 let height = 0;
@@ -202,6 +204,7 @@ function loop(now) {
   hearths.update(dt, compressor.airflow, bellowsActive);
   const effectiveFriction = frictionMech.update(dt, compressor.airflow, hearths.hearths[0].temp);
   zeroFrictionMech.update(dt, compressor.airflow);
+  cuckooWeights.update(dt, player, width, height);
 
   attic.draw(ctx, width, height);
   if (roomState === "high-friction") {
@@ -212,6 +215,7 @@ function loop(now) {
   hearths.draw(ctx, width, height);
   bellows.draw(ctx, width, height);
   compressor.draw(ctx, width, height);
+  cuckooWeights.draw(ctx, width, height);
   player.draw(ctx, width, height);
 
   if (nearBellows) {
