@@ -256,13 +256,13 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
+  const playerPos = player.getWorldPos(width, height);
+  const { baseX } = bellows.getGeometry(width, height);
+  const nearBellows = Math.abs(playerPos.x - baseX) < 130;
+
   if (!gameEnded) {
     attic.update(dt, audio);
     player.update(dt, input, width, height);
-
-    const playerPos = player.getWorldPos(width, height);
-    const { baseX } = bellows.getGeometry(width, height);
-    const nearBellows = Math.abs(playerPos.x - baseX) < 130;
 
     if (manualDownHeld && !bellows.isDragging) {
       bellows.compression = Math.min(1, bellows.compression + dt * 4.5);
