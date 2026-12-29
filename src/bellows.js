@@ -1,3 +1,5 @@
+import { AirBladder } from "./bladder.js";
+
 export class BellowsMachine {
   constructor() {
     this.compression = 0; // 0 = expanded, 1 = compressed
@@ -9,6 +11,10 @@ export class BellowsMachine {
     this.isDragging = false;
     this.leverAnchor = { x: 0, y: 0 };
     this.leverTip = { x: 0, y: 0 };
+    this.bladders = [
+      new AirBladder({ label: "Primary", capacity: 50, offsetX: 88, offsetY: -54, color: "#7c3622" }),
+      new AirBladder({ label: "Reserve", capacity: 50, offsetX: 128, offsetY: -46, color: "#692c1b" }),
+    ];
   }
 
   getGeometry(width, height) {
@@ -48,16 +54,23 @@ export class BellowsMachine {
       this.compression += (0 - this.compression) * Math.min(1, dt * 5.5);
     }
 
-    // Pumping down builds pressure
+    // Pumping down builds pressure and fills air bladders
     const delta = this.compression - this.prevCompression;
     if (delta > 0.004) {
       const gain = delta * 88;
       this.pressure = Math.min(100, this.pressure + gain);
+      for (const bladder of this.bladders) {
+        bladder.fill(gain * 0.45);
+      }
       if (audio) audio.playBellowsWhoosh(Math.min(1, delta * 18));
       if (attic && delta > 0.02) attic.stirMotes(delta * 10);
     } else {
-      // Natural slow leak
-      this.pressure = Math.max(0, this.pressure - dt * 10);
+      // Air bladders steadily release stored air to sustain pressure
+      let sustained = 0;
+      for (const bladder of this.bladders) {
+        sustained += bladder.release(dt * 8);
+      }
+      this.pressure = Math.max(0, Math.min(100, this.pressure - dt * 10 + sustained * 0.6));
     }
 
     // Trigger cuckoo whistle at full pressure
@@ -206,7 +219,12 @@ export class BellowsMachine {
     ctx.arc(fulcrumX, fulcrumY, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    // 6. Pressure Gauge on the pipe
+    // 6. Air Bladders mounted on the manifold
+    for (const bladder of this.bladders) {
+      bladder.draw(ctx, baseX, pipeY);
+    }
+
+    // 7. Pressure Gauge on the pipe
     this.drawGauge(ctx, baseX + bellowsW * 0.92, pipeY - 36, 26);
 
     // 7. Cuckoo Whistle Box at end of pipe
