@@ -3,6 +3,7 @@ import { AtticEnvironment } from "./attic.js";
 import { BellowsMachine } from "./bellows.js";
 import { Player } from "./player.js";
 import { HearthsSystem } from "./hearth.js";
+import { CompressionMechanism } from "./compression.js";
 
 const canvas = document.getElementById("attic-canvas");
 const ctx = canvas.getContext("2d");
@@ -12,6 +13,7 @@ const pressureValue = document.getElementById("pressure-value");
 const cuckooCountEl = document.getElementById("cuckoo-count");
 const hearth1TempEl = document.getElementById("hearth1-temp");
 const hearth2TempEl = document.getElementById("hearth2-temp");
+const airflowValueEl = document.getElementById("airflow-value");
 const soundToggle = document.getElementById("sound-toggle");
 
 const audio = new AtticAudio();
@@ -19,6 +21,7 @@ const attic = new AtticEnvironment();
 const bellows = new BellowsMachine();
 const player = new Player();
 const hearths = new HearthsSystem();
+const compressor = new CompressionMechanism();
 
 let width = 0;
 let height = 0;
@@ -127,11 +130,14 @@ function loop(now) {
 
   const bellowsActive = spaceHeld || (nearBellows && interactHeld) || bellows.isDragging;
   bellows.update(dt, spaceHeld || (nearBellows && interactHeld), audio, attic);
-  hearths.update(dt, bellows.pressure, bellowsActive);
+  const compDelta = bellows.compression - bellows.prevCompression;
+  compressor.update(dt, bellows.pressure, compDelta);
+  hearths.update(dt, compressor.airflow, bellowsActive);
 
   attic.draw(ctx, width, height);
   hearths.draw(ctx, width, height);
   bellows.draw(ctx, width, height);
+  compressor.draw(ctx, width, height);
   player.draw(ctx, width, height);
 
   if (nearBellows) {
@@ -153,6 +159,7 @@ function loop(now) {
   cuckooCountEl.textContent = String(bellows.cuckooCount);
   hearth1TempEl.textContent = `${Math.round(hearths.hearths[0].temp)}°C`;
   hearth2TempEl.textContent = `${Math.round(hearths.hearths[1].temp)}°C`;
+  airflowValueEl.textContent = `${Math.round(compressor.airflow)} CFM`;
 
   requestAnimationFrame(loop);
 }
