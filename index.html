@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clockmaker's Attic — Bellows Machine</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="attic-canvas"></canvas>
+
+    <div id="hud">
+      <div class="hud-panel">
+        <div class="hud-title">Clockmaker's Attic</div>
+        <div class="hud-subtitle">Phase 1 · Bellows Machine</div>
+        <div class="hud-stats">
+          <div class="stat-row">
+            <span>Pressure</span>
+            <div class="bar-track">
+              <div id="pressure-bar" class="bar-fill"></div>
+            </div>
+            <span id="pressure-value">0%</span>
+          </div>
+          <div class="stat-row">
+            <span>Cuckoo Calls</span>
+            <span id="cuckoo-count" class="stat-badge">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="sound-toggle" class="btn" title="Toggle Sound">🔊 Sound: On</button>
+        <div class="hint">
+          <strong>Controls:</strong> Click &amp; drag the pump lever, or hold <kbd>Space</kbd> to pump the bellows.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
