@@ -2,6 +2,7 @@ import { AtticAudio } from "./audio.js";
 import { AtticEnvironment } from "./attic.js";
 import { BellowsMachine } from "./bellows.js";
 import { Player } from "./player.js";
+import { HearthsSystem } from "./hearth.js";
 
 const canvas = document.getElementById("attic-canvas");
 const ctx = canvas.getContext("2d");
@@ -9,12 +10,15 @@ const ctx = canvas.getContext("2d");
 const pressureBar = document.getElementById("pressure-bar");
 const pressureValue = document.getElementById("pressure-value");
 const cuckooCountEl = document.getElementById("cuckoo-count");
+const hearth1TempEl = document.getElementById("hearth1-temp");
+const hearth2TempEl = document.getElementById("hearth2-temp");
 const soundToggle = document.getElementById("sound-toggle");
 
 const audio = new AtticAudio();
 const attic = new AtticEnvironment();
 const bellows = new BellowsMachine();
 const player = new Player();
+const hearths = new HearthsSystem();
 
 let width = 0;
 let height = 0;
@@ -121,9 +125,12 @@ function loop(now) {
   const { baseX } = bellows.getGeometry(width, height);
   const nearBellows = Math.abs(playerPos.x - baseX) < 130;
 
+  const bellowsActive = spaceHeld || (nearBellows && interactHeld) || bellows.isDragging;
   bellows.update(dt, spaceHeld || (nearBellows && interactHeld), audio, attic);
+  hearths.update(dt, bellows.pressure, bellowsActive);
 
   attic.draw(ctx, width, height);
+  hearths.draw(ctx, width, height);
   bellows.draw(ctx, width, height);
   player.draw(ctx, width, height);
 
@@ -144,6 +151,8 @@ function loop(now) {
   pressureBar.style.width = `${pct}%`;
   pressureValue.textContent = `${pct}%`;
   cuckooCountEl.textContent = String(bellows.cuckooCount);
+  hearth1TempEl.textContent = `${Math.round(hearths.hearths[0].temp)}°C`;
+  hearth2TempEl.textContent = `${Math.round(hearths.hearths[1].temp)}°C`;
 
   requestAnimationFrame(loop);
 }
