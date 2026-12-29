@@ -235,6 +235,16 @@ function loop(now) {
   compressor.draw(ctx, width, height);
   if (currentLevel === 2) {
     cuckooWeights.draw(ctx, width, height);
+    ctx.save();
+    ctx.font = "14px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(26, 18, 12, 0.82)";
+    ctx.fillRect(width * 0.5 - 245, 22, 490, 32);
+    ctx.strokeStyle = "#c94a38";
+    ctx.strokeRect(width * 0.5 - 245, 22, 490, 32);
+    ctx.fillStyle = "#ff9e7d";
+    ctx.fillText("Level 2: Dodge the moving cuckoo weights & keep hearths hot!", width * 0.5, 43);
+    ctx.restore();
   } else {
     // Tutorial banner for Level 1
     ctx.save();

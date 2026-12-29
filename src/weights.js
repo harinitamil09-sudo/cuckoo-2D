@@ -1,9 +1,10 @@
 export class CuckooWeights {
   constructor() {
     this.weights = [
-      { xRatio: 0.2, phase: 0.0, speed: 1.45, range: 0.24 },
-      { xRatio: 0.39, phase: 2.1, speed: 1.95, range: 0.26 },
-      { xRatio: 0.62, phase: 4.3, speed: 1.2, range: 0.22 },
+      { xRatio: 0.2, phase: 0.0, speed: 1.85, range: 0.25 },
+      { xRatio: 0.39, phase: 2.1, speed: 2.45, range: 0.27 },
+      { xRatio: 0.62, phase: 4.3, speed: 1.65, range: 0.23 },
+      { xRatio: 0.78, phase: 1.1, speed: 2.25, range: 0.25 },
     ];
   }
 
@@ -41,6 +42,12 @@ export class CuckooWeights {
       ctx.lineTo(wx, wy - 18);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Floor warning shadow
+      ctx.fillStyle = `rgba(0, 0, 0, ${0.15 + (1 - t) * 0.25})`;
+      ctx.beginPath();
+      ctx.ellipse(wx, groundY + 2, 14, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       // Heavy pinecone/cylinder brass weight
       ctx.fillStyle = "#7a5228";
