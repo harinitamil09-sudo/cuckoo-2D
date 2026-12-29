@@ -11,8 +11,11 @@ const ctx = canvas.getContext("2d");
 const pressureBar = document.getElementById("pressure-bar");
 const pressureValue = document.getElementById("pressure-value");
 const cuckooCountEl = document.getElementById("cuckoo-count");
+const hearth1Bar = document.getElementById("hearth1-bar");
 const hearth1TempEl = document.getElementById("hearth1-temp");
+const hearth2Bar = document.getElementById("hearth2-bar");
 const hearth2TempEl = document.getElementById("hearth2-temp");
+const airflowBar = document.getElementById("airflow-bar");
 const airflowValueEl = document.getElementById("airflow-value");
 const valveToggle = document.getElementById("valve-toggle");
 const soundToggle = document.getElementById("sound-toggle");
@@ -200,9 +203,18 @@ function loop(now) {
   pressureBar.style.width = `${pct}%`;
   pressureValue.textContent = `${pct}%`;
   cuckooCountEl.textContent = String(bellows.cuckooCount);
-  hearth1TempEl.textContent = `${Math.round(hearths.hearths[0].temp)}°C`;
-  hearth2TempEl.textContent = `${Math.round(hearths.hearths[1].temp)}°C`;
-  airflowValueEl.textContent = `${Math.round(compressor.airflow)} CFM`;
+  const h1Temp = hearths.hearths[0].temp;
+  const h2Temp = hearths.hearths[1].temp;
+  const h1Pct = Math.round(((h1Temp - hearths.ambientTemp) / (hearths.maxTemp - hearths.ambientTemp)) * 100);
+  const h2Pct = Math.round(((h2Temp - hearths.ambientTemp) / (hearths.maxTemp - hearths.ambientTemp)) * 100);
+  const airPct = Math.round(compressor.airflow);
+
+  hearth1Bar.style.width = `${Math.max(0, Math.min(100, h1Pct))}%`;
+  hearth1TempEl.textContent = `${Math.round(h1Temp)}°C`;
+  hearth2Bar.style.width = `${Math.max(0, Math.min(100, h2Pct))}%`;
+  hearth2TempEl.textContent = `${Math.round(h2Temp)}°C`;
+  airflowBar.style.width = `${Math.max(0, Math.min(100, airPct))}%`;
+  airflowValueEl.textContent = `${airPct} CFM`;
 
   requestAnimationFrame(loop);
 }

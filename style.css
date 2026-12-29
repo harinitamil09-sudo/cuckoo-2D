@@ -97,6 +97,14 @@ body {
   transition: width 0.08s linear;
 }
 
+.temp-fill {
+  background: linear-gradient(90deg, #b84a1c, #ff8c2b, #ffd166);
+}
+
+.airflow-fill {
+  background: linear-gradient(90deg, #3b7ea1, #7cc6fe);
+}
+
 .stat-badge {
   background: #2e2016;
   border: 1px solid #8a6437;

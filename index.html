@@ -13,7 +13,7 @@
     <div id="hud">
       <div class="hud-panel">
         <div class="hud-title">Clockmaker's Attic</div>
-        <div class="hud-subtitle">Phase 7 · Keyboard &amp; Mouse Controls</div>
+        <div class="hud-subtitle">Phase 8 · Airflow &amp; Temperature HUD</div>
         <div class="hud-stats">
           <div class="stat-row">
             <span>Pressure</span>
@@ -28,14 +28,23 @@
           </div>
           <div class="stat-row">
             <span>Hearth I</span>
+            <div class="bar-track">
+              <div id="hearth1-bar" class="bar-fill temp-fill"></div>
+            </div>
             <span id="hearth1-temp" class="stat-badge">120°C</span>
           </div>
           <div class="stat-row">
             <span>Hearth II</span>
+            <div class="bar-track">
+              <div id="hearth2-bar" class="bar-fill temp-fill"></div>
+            </div>
             <span id="hearth2-temp" class="stat-badge">85°C</span>
           </div>
           <div class="stat-row">
             <span>Airflow</span>
+            <div class="bar-track">
+              <div id="airflow-bar" class="bar-fill airflow-fill"></div>
+            </div>
             <span id="airflow-value" class="stat-badge">0 CFM</span>
           </div>
           <div class="stat-row">
