@@ -14,6 +14,7 @@ const cuckooCountEl = document.getElementById("cuckoo-count");
 const hearth1TempEl = document.getElementById("hearth1-temp");
 const hearth2TempEl = document.getElementById("hearth2-temp");
 const airflowValueEl = document.getElementById("airflow-value");
+const valveToggle = document.getElementById("valve-toggle");
 const soundToggle = document.getElementById("sound-toggle");
 
 const audio = new AtticAudio();
@@ -27,6 +28,7 @@ let width = 0;
 let height = 0;
 let spaceHeld = false;
 let interactHeld = false;
+let manualDownHeld = false;
 const input = { left: false, right: false, jump: false };
 let lastTime = performance.now();
 
@@ -58,8 +60,30 @@ canvas.addEventListener("pointerdown", (e) => {
     canvas.classList.add("dragging");
     canvas.setPointerCapture(e.pointerId);
     bellows.setCompressionFromPointer(py, width, height);
+    return;
+  }
+
+  // Click directly on the brass diverter valve on the manifold
+  const { benchY, h1X } = hearths.getPositions(width, height);
+  const bellowsPipeX = width * 0.48 + 150 * 1.25;
+  const valveX = (bellowsPipeX + h1X) * 0.5;
+  const valveY = benchY - 28;
+  if (Math.hypot(px - valveX, py - valveY) < 22) {
+    hearths.cycleValve();
+    valveToggle.textContent = hearths.getValveLabel();
   }
 });
+
+canvas.addEventListener(
+  "wheel",
+  (e) => {
+    e.preventDefault();
+    unlockAudio();
+    const delta = e.deltaY > 0 ? 0.14 : -0.14;
+    bellows.compression = Math.max(0, Math.min(1, bellows.compression + delta));
+  },
+  { passive: false }
+);
 
 canvas.addEventListener("pointermove", (e) => {
   if (!bellows.isDragging) return;
@@ -90,9 +114,16 @@ window.addEventListener("keydown", (e) => {
   } else if (e.code === "KeyW" || e.code === "ArrowUp") {
     unlockAudio();
     input.jump = true;
+  } else if (e.code === "KeyS" || e.code === "ArrowDown") {
+    unlockAudio();
+    manualDownHeld = true;
   } else if (e.code === "KeyE") {
     unlockAudio();
     interactHeld = true;
+  } else if (e.code === "KeyV") {
+    unlockAudio();
+    hearths.cycleValve();
+    valveToggle.textContent = hearths.getValveLabel();
   }
 });
 
@@ -105,9 +136,17 @@ window.addEventListener("keyup", (e) => {
     input.right = false;
   } else if (e.code === "KeyW" || e.code === "ArrowUp") {
     input.jump = false;
+  } else if (e.code === "KeyS" || e.code === "ArrowDown") {
+    manualDownHeld = false;
   } else if (e.code === "KeyE") {
     interactHeld = false;
   }
+});
+
+valveToggle.addEventListener("click", () => {
+  unlockAudio();
+  hearths.cycleValve();
+  valveToggle.textContent = hearths.getValveLabel();
 });
 
 soundToggle.addEventListener("click", () => {
@@ -128,7 +167,11 @@ function loop(now) {
   const { baseX } = bellows.getGeometry(width, height);
   const nearBellows = Math.abs(playerPos.x - baseX) < 130;
 
-  const bellowsActive = spaceHeld || (nearBellows && interactHeld) || bellows.isDragging;
+  if (manualDownHeld && !bellows.isDragging) {
+    bellows.compression = Math.min(1, bellows.compression + dt * 4.5);
+  }
+
+  const bellowsActive = spaceHeld || (nearBellows && interactHeld) || bellows.isDragging || manualDownHeld;
   bellows.update(dt, spaceHeld || (nearBellows && interactHeld), audio, attic);
   const compDelta = bellows.compression - bellows.prevCompression;
   compressor.update(dt, bellows.pressure, compDelta);

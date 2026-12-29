@@ -6,15 +6,33 @@ export class HearthsSystem {
     ];
     this.ambientTemp = 25;
     this.maxTemp = 900;
+    this.valveMode = "both"; // "both" | "h1" | "h2"
   }
 
-  update(dt, bellowsPressure, bellowsActive) {
+  cycleValve() {
+    const order = ["both", "h1", "h2"];
+    const idx = order.indexOf(this.valveMode);
+    this.valveMode = order[(idx + 1) % order.length];
+    return this.valveMode;
+  }
+
+  getValveLabel() {
+    if (this.valveMode === "h1") return "Hearth I";
+    if (this.valveMode === "h2") return "Hearth II";
+    return "Both";
+  }
+
+  update(dt, airflow, bellowsActive) {
     const h1 = this.hearths[0];
     const h2 = this.hearths[1];
 
-    // Air from bellows stokes Hearth I
-    const airBoost = (bellowsPressure / 100) * (bellowsActive ? 140 : 45);
-    h1.temp += airBoost * dt;
+    // Direct airflow routing from bellows to both hearths
+    const totalBoost = (airflow / 100) * (bellowsActive ? 150 : 50);
+    const s1 = this.valveMode === "both" ? 0.5 : this.valveMode === "h1" ? 1 : 0;
+    const s2 = this.valveMode === "both" ? 0.5 : this.valveMode === "h2" ? 1 : 0;
+
+    h1.temp += totalBoost * s1 * dt;
+    h2.temp += totalBoost * s2 * dt;
 
     // Connected brass duct transfers heat between Hearth I and Hearth II
     const diff = h1.temp - h2.temp;
@@ -79,6 +97,26 @@ export class HearthsSystem {
     ctx.moveTo(bellowsPipeX, benchY - 30);
     ctx.lineTo(h2X, benchY - 30);
     ctx.stroke();
+
+    // Brass diverter valve at junction before Hearth I
+    const valveX = (bellowsPipeX + h1X) * 0.5;
+    const valveY = benchY - 28;
+    ctx.fillStyle = "#d1a14d";
+    ctx.strokeStyle = "#2b180d";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(valveX, valveY, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Valve handle angle indicates routing
+    const angle = this.valveMode === "h1" ? -0.6 : this.valveMode === "h2" ? 0.6 : 0;
+    ctx.save();
+    ctx.translate(valveX, valveY);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#9c4b27";
+    ctx.fillRect(-12, -3, 24, 6);
+    ctx.restore();
 
     // 2. Draw both hearths
     this.drawHearth(ctx, h1X, benchY, this.hearths[0]);

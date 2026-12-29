@@ -13,7 +13,7 @@
     <div id="hud">
       <div class="hud-panel">
         <div class="hud-title">Clockmaker's Attic</div>
-        <div class="hud-subtitle">Phase 5 · Compression &amp; Airflow</div>
+        <div class="hud-subtitle">Phase 7 · Keyboard &amp; Mouse Controls</div>
         <div class="hud-stats">
           <div class="stat-row">
             <span>Pressure</span>
@@ -38,13 +38,17 @@
             <span>Airflow</span>
             <span id="airflow-value" class="stat-badge">0 CFM</span>
           </div>
+          <div class="stat-row">
+            <span>Valve</span>
+            <button id="valve-toggle" class="btn" style="padding: 3px 10px; font-size: 0.78rem;">Both</button>
+          </div>
         </div>
       </div>
 
       <div class="hud-controls">
         <button id="sound-toggle" class="btn" title="Toggle Sound">🔊 Sound: On</button>
         <div class="hint">
-          <strong>Controls:</strong> <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> to move, <kbd>W</kbd>/<kbd>↑</kbd> to jump, <kbd>E</kbd> near bellows (or <kbd>Space</kbd> / drag lever) to pump.
+          <strong>Controls:</strong> <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> move · <kbd>W</kbd>/<kbd>↑</kbd> jump · <kbd>S</kbd>/<kbd>↓</kbd> manual pump · <kbd>E</kbd>/<kbd>Space</kbd> auto-pump · <kbd>V</kbd> or click valve · Drag lever or scroll wheel.
         </div>
       </div>
     </div>
