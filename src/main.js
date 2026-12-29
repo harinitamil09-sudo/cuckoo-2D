@@ -233,14 +233,19 @@ function resetGame() {
   endScreen.classList.add("hidden");
 }
 
-restartBtn.addEventListener("click", resetGame);
-instantRestartBtn.addEventListener("click", () => {
+restartBtn.addEventListener("click", (e) => {
+  e.currentTarget.blur();
+  resetGame();
+});
+instantRestartBtn.addEventListener("click", (e) => {
+  e.currentTarget.blur();
   unlockAudio();
   resetGame();
   spawnFloatingText("Restarted!", width * 0.5, height * 0.45, "#f5d28c");
 });
 
-soundToggle.addEventListener("click", () => {
+soundToggle.addEventListener("click", (e) => {
+  e.currentTarget.blur();
   unlockAudio();
   const next = !audio.enabled;
   audio.setEnabled(next);
