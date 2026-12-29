@@ -78,6 +78,9 @@ export class AtticEnvironment {
     this.drawGear(ctx, width * 0.61, height * 0.22, 28, 10, this.time * 0.4, "#8f6938");
     this.drawGear(ctx, width * 0.655, height * 0.27, 19, 8, -this.time * 0.6, "#b48647");
 
+    // 5b. Master Pendulum with rocking escapement animation
+    this.drawMasterPendulum(ctx, width * 0.34, height * 0.34);
+
     // 6. Floorboards below workbench
     const floorGrad = ctx.createLinearGradient(0, benchY, 0, height);
     floorGrad.addColorStop(0, "#1c120c");
@@ -243,6 +246,62 @@ export class AtticEnvironment {
     ctx.moveTo(0, 12);
     ctx.lineTo(Math.cos(this.time * 1.2 - Math.PI / 2) * 14, 12 + Math.sin(this.time * 1.2 - Math.PI / 2) * 14);
     ctx.stroke();
+
+    ctx.restore();
+  }
+
+  drawMasterPendulum(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Stepped escapement gear behind the anchor
+    const stepAngle = Math.floor(this.time * 2) * (Math.PI / 12);
+    this.drawGear(ctx, 0, 0, 22, 12, stepAngle, "#a87c3d");
+
+    // Harmonic swing
+    const swing = Math.sin(this.time * Math.PI) * 0.32;
+
+    // Rocking brass escapement anchor
+    ctx.save();
+    ctx.rotate(swing * 0.6);
+    ctx.strokeStyle = "#e0b35c";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.restore();
+
+    // Swinging pendulum rod & bob
+    ctx.save();
+    ctx.rotate(swing);
+    ctx.strokeStyle = "#c89b4b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 118);
+    ctx.stroke();
+
+    // Brass bob with subtle gleam
+    const gleam = 0.7 + Math.sin(this.time * 4) * 0.2;
+    ctx.fillStyle = "#e4ba61";
+    ctx.strokeStyle = "#6e4c1b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 122, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(255, 245, 210, ${gleam * 0.45})`;
+    ctx.beginPath();
+    ctx.arc(-5, 117, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Center pivot pin
+    ctx.fillStyle = "#f5d28c";
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.restore();
   }
